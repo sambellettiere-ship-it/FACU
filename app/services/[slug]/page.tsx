@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { ArrowLeft, CheckCircle, ShieldCheck, Mail, Phone, Trash2, Droplets, ArrowRight } from 'lucide-react';
 import { servicesData } from '@/lib/servicesData';
 import { locationsData } from '@/lib/locationsData';
@@ -17,9 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const service = servicesData[slug as keyof typeof servicesData];
   
   if (!service) {
-    return {
-      title: 'Service Not Found | Funk Away GCS'
-    }
+    notFound();
   }
 
   return {
@@ -44,6 +43,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
+// Only the services in servicesData exist. Any other slug returns a real 404
+// instead of a 200 "not found" page (a soft 404 that wastes crawl budget).
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return Object.keys(servicesData).map((slug) => ({
     slug,
@@ -55,14 +58,7 @@ export default async function ServicePage({ params }: Props) {
   const service = servicesData[slug as keyof typeof servicesData];
 
   if (!service) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold mb-4">Service Not Found</h1>
-          <Link href="/" className="text-cyan-600 hover:text-cyan-700 underline">Return Home</Link>
-        </div>
-      </div>
-    );
+    notFound();
   }
 
   return (

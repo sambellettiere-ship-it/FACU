@@ -105,7 +105,9 @@ export function localBusinessSchema(): Json {
     '@id': BUSINESS_ID,
     name: BUSINESS.name,
     legalName: BUSINESS.legalName,
-    alternateName: BUSINESS.shortName,
+    // Searchers type the brand several ways ("funk away", "funkaway"); listing
+    // them helps Google tie those queries to this business.
+    alternateName: [BUSINESS.shortName, 'Funk Away', 'FunkAway', 'Funk Away Garbage Cleaning'],
     description: BUSINESS.description,
     url: SITE_URL,
     telephone: BUSINESS.telephone,

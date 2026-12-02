@@ -6,7 +6,9 @@ import { locationsData } from '@/lib/locationsData';
 // Generated at /sitemap.xml. Lists every crawlable URL so search engines can
 // discover and index all service and location landing pages quickly.
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
+  // A fixed date, bumped when content actually changes. A date that changes on
+  // every request (new Date()) teaches Google to ignore lastmod entirely.
+  const lastModified = new Date('2026-12-02');
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, lastModified, changeFrequency: 'weekly', priority: 1 },

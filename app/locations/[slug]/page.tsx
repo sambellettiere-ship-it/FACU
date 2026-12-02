@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { ArrowLeft, CheckCircle, ShieldCheck, Mail, Phone, MapPin, ArrowRight, Star, Sparkles, Building2, UserCheck, ShieldAlert } from 'lucide-react';
 import { SocialLinks } from '@/components/SocialLinks';
 import { servicesData, BOOKING_URL } from '@/lib/servicesData';
@@ -16,13 +17,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const location = locationsData[slug as keyof typeof locationsData];
   
   if (!location) {
-    return {
-      title: 'Location Not Found | Funk Away GCS'
-    }
+    notFound();
   }
 
   const seoTitle = `${location.title} | Funk Away GCS`;
-  const seoDescription = `${location.description} Serving the local communities of ${location.city}, IL. Get your free custom quote or book online today!`;
+  const seoDescription = `${location.description} Call (217) 552-6182 or book online.`;
   
   return {
     title: seoTitle,
@@ -47,6 +46,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
+// Only the cities in locationsData exist. Any other slug returns a real 404
+// instead of a 200 "not found" page (a soft 404 that wastes crawl budget).
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return Object.keys(locationsData).map((slug) => ({
     slug,
@@ -58,14 +61,7 @@ export default async function LocationPage({ params }: Props) {
   const location = locationsData[slug as keyof typeof locationsData];
 
   if (!location) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold mb-4">Location Not Found</h1>
-          <Link href="/" className="text-cyan-600 hover:text-cyan-700 underline">Return Home</Link>
-        </div>
-      </div>
-    );
+    notFound();
   }
 
   // Map services
@@ -142,14 +138,14 @@ export default async function LocationPage({ params }: Props) {
         <div className="absolute inset-0 bg-grid-pattern opacity-5 pointer-events-none"></div>
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <div className="inline-flex items-center justify-center gap-2 mb-6 bg-cyan-100 text-cyan-800 px-4 py-2 rounded-full font-bold text-xs tracking-wider uppercase shadow-sm">
-            <MapPin className="w-4 h-4" /> Locally Owned & Operated in {location.city}, {location.state}
+            <MapPin className="w-4 h-4" /> Serving {location.city}, {location.state} &amp; Central Illinois
           </div>
           
           <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 mb-6 tracking-tight uppercase leading-tight">
-             Looking for Private or Commercial <span className="text-cyan-600 border-b-4 border-cyan-200 block sm:inline">{location.seoTarget}</span>?
+             <span className="text-cyan-600">{location.seoTarget}</span>, {location.state}
           </h1>
           <p className="text-lg md:text-xl text-slate-600 font-medium max-w-3xl mx-auto leading-relaxed">
-            {location.description} Rob & Ray are your certified specialists here to eradicate filthy bacteria, grease stains, and lingering odors.
+            {location.description} Rob &amp; Ray come to you, kill the bacteria and maggots, and get rid of the odor for good.
           </p>
           
           <div className="mt-8 flex flex-wrap justify-center gap-4">
